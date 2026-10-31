@@ -34,9 +34,12 @@ Checkpoint 1 Goals
 - Finish building the conversation loop
 - Tool management
 - Human-in-the-loop capability
+- Basic safety features
+- System prompts
 
 Checkpoint 2 Goals
-- 
+- IDE/text editor integration 
+- Context management
 
 *Possible Challenges*
 I anticipate that it might be challenging writing an AI harness in Rust given that they usually tend to be written in Typescript, so it's possible that there are some subtleties that make Typescript better suited for creating an AI agent harness than Rust that need to be addressed for a minimally viable product. 
