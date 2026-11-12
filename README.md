@@ -46,3 +46,6 @@ I anticipate that it might be challenging writing an AI harness in Rust given th
 
 *References*
 https://pi.dev/
+https://arxiv.org/pdf/2604.14228
+https://github.com/vitalii-honchar/elicode/tree/main
+https://github.com/wulawulu/learn-claude-code-rs

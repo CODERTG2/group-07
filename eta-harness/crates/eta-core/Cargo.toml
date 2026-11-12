@@ -1,0 +1,23 @@
+[package]
+name = "eta-core"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+async-trait = "0.1.92"
+dunce = "1.0.5"
+futures = "0.3.34"
+jsonschema = { version = "0.61.0", default-features = false }
+rand = "0.10.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+similar = "3.2.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "macros", "sync", "time", "process", "io-util"] }
+tokio-util = "0.7.20"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt", "macros", "test-util"] }

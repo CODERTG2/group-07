@@ -1,0 +1,11 @@
+[package]
+name = "eta"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+eta-core = { version = "0.1.0", path = "../eta-core" }
+eta-providers = { version = "0.1.0", path = "../eta-providers" }
+
+[lints]
+workspace = true
