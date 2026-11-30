@@ -22,9 +22,13 @@ impl ToolRegistry {
         }
     }
     
-    pub fn register(&mut self, tool: Box<dyn Tool>) -> Result<(), RegistryError>;
+    pub fn register(&mut self, _tool: Box<dyn Tool>) -> Result<(), RegistryError> {
+        todo!()
+    }
     
-    pub fn names() -> Vec<String>;
+    pub fn names() -> Vec<String> {
+        todo!()
+    }
 }
 
 
