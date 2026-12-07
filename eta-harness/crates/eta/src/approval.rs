@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use colored::*;
-use eta_core::approval::{ApprovalRequest, Decision, PermissionSystem};
+use eta_core::approval::{ApprovalRequest, ApprovalSystem, Decision};
 use inquire::{Select, Text};
 
 pub struct TerminalPermissionSystem;
@@ -18,10 +18,15 @@ impl Default for TerminalPermissionSystem {
 }
 
 #[async_trait]
-impl PermissionSystem for TerminalPermissionSystem {
+impl ApprovalSystem for TerminalPermissionSystem {
     async fn decide(&self, request: &ApprovalRequest) -> Decision {
         println!();
-        println!("{}", "── Action Requires Authorization ─────────────────────".yellow().bold());
+        println!(
+            "{}",
+            "── Action Requires Authorization ─────────────────────"
+                .yellow()
+                .bold()
+        );
         println!("  {}     {}", "Tool:".bold(), request.tool.cyan().bold());
         println!("  {}     {:?}", "Kind:".bold(), request.kind);
         println!("  {}   {:?}", "Origin:".bold(), request.origin);
@@ -50,7 +55,12 @@ impl PermissionSystem for TerminalPermissionSystem {
                 println!("    {}", line.dimmed());
             }
         }
-        println!("{}", "──────────────────────────────────────────────────────".yellow().bold());
+        println!(
+            "{}",
+            "──────────────────────────────────────────────────────"
+                .yellow()
+                .bold()
+        );
 
         let options = vec![
             "Allow once",
@@ -71,7 +81,10 @@ impl PermissionSystem for TerminalPermissionSystem {
                 Decision::Allow
             }
             Ok("Always allow for this session") => {
-                println!("{}", "  ✓ Always authorized for this session".green().bold());
+                println!(
+                    "{}",
+                    "  ✓ Always authorized for this session".green().bold()
+                );
                 Decision::AlwaysAllow
             }
             Ok("Deny with feedback") => {

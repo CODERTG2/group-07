@@ -17,7 +17,10 @@ impl TerminalRenderer {
 
     fn end_reasoning_if_active(&mut self) {
         if self.in_reasoning {
-            println!("\n{}", "╰──────────────────────────────────────".bright_black());
+            println!(
+                "\n{}",
+                "╰──────────────────────────────────────".bright_black()
+            );
             self.in_reasoning = false;
         }
     }
@@ -31,26 +34,30 @@ impl TerminalRenderer {
                 }
             }
 
-            AgentEvent::Reasoning { text } => {
+            AgentEvent::Reasoning { content } => {
                 if !self.in_reasoning {
                     println!("\n{}", "╭─ Thinking...".bright_black().italic());
                     self.in_reasoning = true;
                 }
-                print!("{}", text.bright_black());
+                print!("{}", content.bright_black());
                 let _ = io::stdout().flush();
             }
 
-            AgentEvent::Text { text } => {
+            AgentEvent::Text { content } => {
                 self.end_reasoning_if_active();
-                print!("{}", text);
+                print!("{}", content);
                 let _ = io::stdout().flush();
             }
 
-            AgentEvent::ToolCallReady { id: _, name, arguments } => {
+            AgentEvent::ToolCallReady {
+                id: _,
+                name,
+                arguments,
+            } => {
                 self.end_reasoning_if_active();
                 println!();
                 println!("{} {}", "⚡ Tool Call:".cyan().bold(), name.bold());
-                
+
                 if let Ok(val) = serde_json::from_str::<serde_json::Value>(arguments) {
                     if let Ok(pretty) = serde_json::to_string_pretty(&val) {
                         for line in pretty.lines() {
@@ -91,7 +98,9 @@ impl TerminalRenderer {
                         let omitted = lines.len() - max_lines;
                         println!(
                             "     │ {}",
-                            format!("[... omitted {} lines ...]", omitted).italic().dimmed()
+                            format!("[... omitted {} lines ...]", omitted)
+                                .italic()
+                                .dimmed()
                         );
                     }
                 }
@@ -101,7 +110,11 @@ impl TerminalRenderer {
                 println!("{} {}", "ℹ".blue().bold(), message);
             }
 
-            AgentEvent::Reattempt { attempt, max, reason } => {
+            AgentEvent::Reattempt {
+                attempt,
+                max,
+                reason,
+            } => {
                 println!(
                     "{} Retrying ({}/{}): {}",
                     "↻".yellow().bold(),

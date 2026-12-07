@@ -1,27 +1,29 @@
 use tokio_util::sync::CancellationToken;
 
-pub mod workspace;
+use crate::config::SandboxMode;
 
+pub mod workspace;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExecutorInfo {
-    pub mode : String,
-    pub os : String, // std::env::consts::OS for local
-    pub shell : String, // path of the shell used for Program::shell
-    pub workspace_display : String, // the workspace path seen by commands
-    pub path_alias: Option<String>, // some weird docker thing idk
+    pub mode: SandboxMode,
+    pub os: String,                 // std::env::consts::OS for local
+    pub shell: String,              // path of the shell used for Program::shell
+    pub workspace_display: String,  // the workspace path seen by commands
+    pub path_alias: Option<String>, 
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Program {
-    Shell(String), Argv(Vec<String>)
+    Shell(String),
+    Argv(Vec<String>),
 }
 
 #[derive(Debug, Clone)]
 pub struct ExecRequest {
     pub program: Program,
     pub stdin: Option<String>,
-    pub timeout: std::time::Duration, 
+    pub timeout: std::time::Duration,
     pub env: Vec<(String, String)>,
     pub output_limit: usize,
 }
@@ -37,12 +39,18 @@ pub struct ExecOutput {
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum ExecError {
-    #[error("Failed to launch: {0}")] Launch(String),
-    #[error("Sandbox unavailable: {0}")] SandboxUnavailable(String),
+    #[error("Failed to launch: {0}")]
+    Launch(String),
+    #[error("Sandbox unavailable: {0}")]
+    SandboxUnavailable(String),
 }
 
 #[async_trait::async_trait]
-pub trait Executor {
+pub trait Executor: Send + Sync {
     fn info(&self) -> ExecutorInfo;
-    async fn execute(&self, request: ExecRequest, cancel: CancellationToken) -> Result<ExecOutput, ExecError>;
+    async fn run(
+        &self,
+        request: ExecRequest,
+        cancel: CancellationToken,
+    ) -> Result<ExecOutput, ExecError>;
 }

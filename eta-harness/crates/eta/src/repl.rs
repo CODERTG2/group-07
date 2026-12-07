@@ -74,19 +74,37 @@ impl Repl {
         }
         #[cfg(windows)]
         {
-            let _ = std::process::Command::new("cmd").args(["/c", "cls"]).status();
+            let _ = std::process::Command::new("cmd")
+                .args(["/c", "cls"])
+                .status();
         }
     }
 
     pub fn print_help() {
         println!();
-        println!("{}", "── Eta Commands ──────────────────────────────────────".cyan().bold());
+        println!(
+            "{}",
+            "── Eta Commands ──────────────────────────────────────"
+                .cyan()
+                .bold()
+        );
         println!("  {}            Show this help menu", "/help".bold());
-        println!("  {}           Clear screen and scrollback buffer", "/clear".bold());
-        println!("  {}          Show current session status & settings", "/status".bold());
+        println!(
+            "  {}           Clear screen and scrollback buffer",
+            "/clear".bold()
+        );
+        println!(
+            "  {}          Show current session status & settings",
+            "/status".bold()
+        );
         println!("  {}            Exit the session", "/exit".bold());
         println!("  {}     Cancel current running turn", "Ctrl+C".bold());
-        println!("{}", "──────────────────────────────────────────────────────".cyan().bold());
+        println!(
+            "{}",
+            "──────────────────────────────────────────────────────"
+                .cyan()
+                .bold()
+        );
         println!();
     }
 }
