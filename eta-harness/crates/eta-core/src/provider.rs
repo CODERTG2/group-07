@@ -1,22 +1,21 @@
-use serde::{Serialize};
-use crate::message::{Usage, ToolCall, FinishReason};
+use crate::message::{FinishReason, Message, ToolCall, Usage};
+use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ToolSpec {
     pub name: String,
     pub desc: String,
-    pub parameters: serde_json::Value,    
+    pub parameters: serde_json::Value,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompletionRequest {
     pub model: String,
-    pub system: String, 
-    pub prompt: String,
-    pub messages: Vec<String>,
+    pub system: String,
+    pub messages: Vec<Message>,
     pub tools: Vec<ToolSpec>,
     pub max_tokens: Option<u32>,
-    pub misc: serde_json::Map<String, serde_json::Value>,
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24,18 +23,30 @@ pub enum StreamEvent {
     Text(String),
     Reasoning(String),
     ToolCall(ToolCall),
-    Finish {usage: Usage, finish_reason: FinishReason}
+    Finish {
+        usage: Option<Usage>,
+        finish_reason: FinishReason,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ProviderError {
-    #[error("authentication failed: {0}")] Auth(String),
-    #[error("rate limited")] RateLimited { retry_after: Option<std::time::Duration> },
-    #[error("server error: {0}")] Server(String),
-    #[error("network error: {0}")] Network(String),
-    #[error("context window exceeded: {0}")] ContextOverflow(String),
-    #[error("invalid request: {0}")] InvalidRequest(String),
-    #[error("bad response: {0}")] BadResponse(String),
+    #[error("authentication failed: {0}")]
+    Auth(String),
+    #[error("rate limited")]
+    RateLimited {
+        retry_after: Option<std::time::Duration>,
+    },
+    #[error("server error: {0}")]
+    Server(String),
+    #[error("network error: {0}")]
+    Network(String),
+    #[error("context window exceeded: {0}")]
+    ContextOverflow(String),
+    #[error("invalid request: {0}")]
+    InvalidRequest(String),
+    #[error("bad response: {0}")]
+    BadResponse(String),
 }
 
 impl ProviderError {
@@ -50,10 +61,10 @@ impl ProviderError {
             ProviderError::BadResponse(_) => "bad_response",
         }
     }
-    
+
     pub fn retryable(&self) -> bool {
-        return matches!(self.kind(), "rate_limited" | "server" | "network");
-    }   
+        matches!(self.kind(), "rate_limited" | "server" | "network")
+    }
 }
 
 pub type EventStream = futures::stream::BoxStream<'static, Result<StreamEvent, ProviderError>>;
@@ -64,7 +75,6 @@ pub trait Provider: Send + Sync {
     async fn stream(&self, req: CompletionRequest) -> Result<EventStream, ProviderError>;
 }
 
-
 // TESTS
 #[cfg(test)]
 mod tests {
@@ -73,10 +83,20 @@ mod tests {
 
     #[test]
     fn retryable_errors_match_spec() {
-        assert!(RateLimited { retry_after: Some(Duration::from_secs(1)) }.retryable());
+        assert!(
+            RateLimited {
+                retry_after: Some(Duration::from_secs(1))
+            }
+            .retryable()
+        );
         assert!(Server("x".into()).retryable());
         assert!(Network("x".into()).retryable());
-        for e in [Auth("x".into()), ContextOverflow("x".into()), InvalidRequest("x".into()), BadResponse("x".into())] {
+        for e in [
+            Auth("x".into()),
+            ContextOverflow("x".into()),
+            InvalidRequest("x".into()),
+            BadResponse("x".into()),
+        ] {
             assert!(!e.retryable(), "{e:?}");
         }
         assert_eq!(ContextOverflow("x".into()).kind(), "context_overflow");
