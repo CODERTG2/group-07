@@ -82,17 +82,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut tools = ToolRegistry::new();
     tools.register(Arc::new(ReadFileTool::new()))?;
+    let os = std::env::consts::OS;
+    let workspace = Arc::new(Workspace::new(&cwd, None)?);
+    let cwd_str = workspace.root().display();
 
     let specs = AgentSpecs {
         provider,
         tools,
         policy: ApprovalPolicy { mode: perm_mode },
-        system_prompt: "You are a helpful coding assistant".into(),
-        workspace: Arc::new(Workspace::new(&cwd, None)?),
+        system_prompt: format!(
+            "You are a helpful coding assistant running on `{}` and \
+                                your working directory is `{}`; use paths relative to it",
+            os, cwd_str
+        ),
+        workspace,
         executor,
         settings: LoopSettings {
             model: args.model.clone(),
-            max_steps: 20,
+            max_steps: 30,
             max_tokens: None,
             max_tool_output_bytes: 30000,
             context_window: None,
@@ -121,7 +128,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     eprintln!("{} Execution error: {}", "✗".red(), e);
                 }
             }
-            ReplAction::Clear => {
+            ReplAction::Clear => { // TODO: decouple clear_screen() from agent.clear() 
+                agent.clear();
                 Repl::clear_screen();
                 continue;
             }

@@ -50,7 +50,6 @@ mod tests {
         assert!(out.starts_with("line 0\n"));
         assert!(out.ends_with("line 1999\n"));
 
-        // The marker's numbers must account for exactly the bytes and lines removed.
         let (head, rest) = out.split_once("\n[\u{2026} ").unwrap();
         let (marker, tail) = rest.split_once(" \u{2026}]\n").unwrap();
         let lines: usize = marker.split(' ').next().unwrap().parse().unwrap();
