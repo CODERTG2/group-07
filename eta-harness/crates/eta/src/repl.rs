@@ -79,7 +79,7 @@ impl Repl {
                 .status();
         }
     }
-
+    
     pub fn print_help() {
         println!();
         println!(
@@ -90,7 +90,7 @@ impl Repl {
         );
         println!("  {}            Show this help menu", "/help".bold());
         println!(
-            "  {}           Clear screen and scrollback buffer",
+            "  {}           Clear screen, scrollback buffer, and conversation history",
             "/clear".bold()
         );
         println!(

@@ -7,10 +7,10 @@ pub mod workspace;
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExecutorInfo {
     pub mode: SandboxMode,
-    pub os: String,                 // std::env::consts::OS for local
-    pub shell: String,              // path of the shell used for Program::shell
-    pub workspace_display: String,  // the workspace path seen by commands
-    pub path_alias: Option<String>, 
+    pub os: String,                // std::env::consts::OS for local
+    pub shell: String,             // path of the shell used for Program::shell
+    pub workspace_display: String, // the workspace path seen by commands
+    pub path_alias: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
